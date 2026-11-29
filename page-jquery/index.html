@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Prix des carburants - Jersey</title>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; }
+        input, button { padding: 8px; margin: 4px 0; }
+        table { border-collapse: collapse; width: 100%; margin-top: 16px; }
+        th, td { border: 1px solid #ccc; padding: 8px; text-align: left; }
+        th { background: #f0f0f0; }
+        #message { color: #b00020; margin-top: 12px; }
+    </style>
+</head>
+<body>
+<h2>Prix des carburants (service Jersey)</h2>
+
+<label>Station</label><br>
+<input id="station" value="Total Tanger"><br>
+<label>Date</label><br>
+<input id="date" type="date" value="2026-11-10"><br>
+<button id="go">Rechercher</button>
+
+<p id="message"></p>
+<table id="result" style="display:none">
+    <thead><tr><th>Carburant</th><th>Prix (DH)</th></tr></thead>
+    <tbody></tbody>
+</table>
+
+<script>
+    $("#go").click(function () {
+      $("#message").text("");
+      $("#result").hide();
+
+      $.ajax({
+        url: "http://localhost:8081/api/prix",
+        method: "GET",
+        data: { station: $("#station").val(), date: $("#date").val() },
+        dataType: "json"
+      }).done(function (data) {
+        if (data.length === 0) {
+          $("#message").text("Aucun prix trouvé pour cette station et cette date.");
+          return;
+        }
+        var rows = "";
+        data.forEach(function (p) {
+          rows += "<tr><td>" + p.carburant + "</td><td>" + p.prix + "</td></tr>";
+        });
+        $("#result tbody").html(rows);
+        $("#result").show();
+      }).fail(function () {
+        $("#message").text("Erreur : Jersey est-il lancé sur le port 8081 ?");
+      });
+    });
+</script>
+</body>
+</html>
